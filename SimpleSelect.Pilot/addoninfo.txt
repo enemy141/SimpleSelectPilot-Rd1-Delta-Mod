@@ -1,0 +1,8 @@
+"AddonInfo"
+{
+    "addontitle" "Simple Select Pilot"
+    "addonDescription" "A simple QoL mod that lets players choose their pilot model independently of their weapon type."
+    "addonversion" "1.0.0"
+    "addonauthor" "Emat"
+    "addonContent_Script" "1"
+}

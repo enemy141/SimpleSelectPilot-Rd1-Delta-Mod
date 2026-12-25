@@ -1,0 +1,319 @@
+resource/ui/menus/editpilotloadout.menu
+{
+	EditPilotLoadoutMenu
+	{
+		ControlName				Frame
+		xpos					0
+		ypos					0
+		zpos					3
+		wide					f0
+		tall					f0
+		autoResize				0
+		pinCorner				0
+		visible					1
+		enabled					1
+		PaintBackgroundType		0
+		infocus_bgcolor_override	"0 0 0 0"
+		outoffocus_bgcolor_override	"0 0 0 0"
+
+		//ImgGuide
+		//{
+		//	ControlName				ImagePanel
+		//	xpos					0
+		//	ypos					0
+		//	wide					f0
+		//	tall					f0
+		//	image 					"../ui/temp"
+		//	visible					1
+		//	scaleImage				1
+		//}
+
+		MenuTitle
+		{
+			ControlName				Label
+			InheritProperties		MenuTitle
+			classname				MenuTitle
+		}
+
+		MenuCommon
+		{
+			ControlName				CNestedPanel
+			xpos					0
+			ypos					0
+			wide					f0
+			tall					f0
+			visible					1
+			controlSettingsFile		"resource/ui/menus/panels/menu_common.res"
+		}
+
+		MatchmakingStatus
+		{
+			ControlName				CNestedPanel
+			xpos					0
+			ypos					0
+			wide					f0
+			tall					f0
+			visible					1
+			controlSettingsFile		"resource/ui/menus/panels/matchmaking_status.res"
+		}
+
+		ImgTopBar
+		{
+			ControlName				ImagePanel
+			InheritProperties		MenuTopBar
+		}
+
+		ImgBottomBar
+		{
+			ControlName				ImagePanel
+			InheritProperties		MenuBottomBar
+		}
+
+		ImgTitanfallLogoSmall
+		{
+			ControlName				ImagePanel
+			InheritProperties		TitanfallLogoSmall
+		}
+
+		BtnEditPilotPrimary
+		{
+			ControlName				BaseModHybridButton
+			InheritProperties		DefaultButton
+			classname				PilotPrimaryClass
+			scriptID				0
+			xpos					30
+			ypos					86
+			navUp					Wardrobe2
+			navDown					BtnEditPilotSecondary
+			tabPosition				1
+			labelText				"#PRIMARY_WEAPON"
+		}
+		BtnEditPilotSecondary
+		{
+			ControlName				BaseModHybridButton
+			InheritProperties		DefaultButton
+			classname				PilotSecondaryClass
+			scriptID				1
+			pin_to_sibling			BtnEditPilotPrimary
+			pin_corner_to_sibling	0
+			pin_to_sibling_corner	2
+			navUp					BtnEditPilotPrimary
+			navDown					BtnEditPilotSidearm
+			labelText				"#ANTI_TITAN_WEAPON"
+		}
+		BtnEditPilotSidearm
+		{
+			ControlName				BaseModHybridButton
+			InheritProperties		DefaultButton
+			classname				PilotSidearmClass
+			scriptID				2
+			pin_to_sibling			BtnEditPilotSecondary
+			pin_corner_to_sibling	0
+			pin_to_sibling_corner	2
+			navUp					BtnEditPilotSecondary
+			navDown					BtnEditPilotSpecial
+			labelText				"#SIDEARM"
+		}
+		BtnEditPilotSpecial
+		{
+			ControlName				BaseModHybridButton
+			InheritProperties		DefaultButton
+			classname				PilotAbilityClass
+			scriptID				3
+			pin_to_sibling			BtnEditPilotSidearm
+			pin_corner_to_sibling	0
+			pin_to_sibling_corner	2
+			ypos					11
+			navUp					BtnEditPilotSidearm
+			navDown					BtnEditPilotOrdnance
+			labelText				"#SPECIAL_ABILITY"
+		}
+		BtnEditPilotOrdnance
+		{
+			ControlName				BaseModHybridButton
+			InheritProperties		DefaultButton
+			classname				PilotOrdnanceClass
+			scriptID				4
+			pin_to_sibling			BtnEditPilotSpecial
+			pin_corner_to_sibling	0
+			pin_to_sibling_corner	2
+			navUp					BtnEditPilotSpecial
+			navDown					BtnEditPilotPassive1
+			labelText				"#ORDNANCE"
+		}
+		BtnEditPilotPassive1
+		{
+			ControlName				BaseModHybridButton
+			InheritProperties		DefaultButton
+			classname				PilotPassiveClass
+			scriptID				5
+			pin_to_sibling			BtnEditPilotOrdnance
+			pin_corner_to_sibling	0
+			pin_to_sibling_corner	2
+			ypos					11
+			navUp					BtnEditPilotOrdnance
+			navDown					BtnEditPilotPassive2
+			labelText				"#LOADOUT_BUTTON_PASSIVE_1"
+		}
+		BtnEditPilotPassive2
+		{
+			ControlName				BaseModHybridButton
+			InheritProperties		DefaultButton
+			classname				PilotPassiveClass
+			scriptID				6
+			pin_to_sibling			BtnEditPilotPassive1
+			pin_corner_to_sibling	0
+			pin_to_sibling_corner	2
+			navUp					BtnEditPilotPassive1
+			navDown					BtnEditPilotRace
+			labelText				"#LOADOUT_BUTTON_PASSIVE_2"
+		}
+		BtnEditPilotRace
+		{
+			ControlName				BaseModHybridButton
+			InheritProperties		DefaultButton
+			classname				PilotPassiveClass
+			scriptID				7
+			pin_to_sibling			BtnEditPilotPassive2
+			pin_corner_to_sibling	0
+			pin_to_sibling_corner	2
+			ypos 					11
+			navUp					BtnEditPilotPassive2
+			navDown					RenameEditBox
+			labelText				"#GENDER"
+		}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		
+		RenameSubheaderBackground
+		{
+			ControlName				ImagePanel
+			InheritProperties		LoadoutsSubheaderBackground
+			pin_to_sibling			BtnEditPilotRace
+			pin_corner_to_sibling	0
+			pin_to_sibling_corner	2
+			xpos					-16
+			ypos					12
+		}
+		RenameSubheaderText
+		{
+			ControlName				Label
+			InheritProperties		SubheaderText
+			pin_to_sibling			RenameSubheaderBackground
+			pin_corner_to_sibling	7
+			pin_to_sibling_corner	7
+			xpos					-10
+			labelText				"#NAME"
+		}
+		RenameEditBox
+		{
+			ControlName				TextEntry
+			pin_to_sibling			RenameSubheaderBackground
+			pin_corner_to_sibling	1
+			pin_to_sibling_corner	3
+			navUp					BtnEditPilotRace
+			navDown					Wardrobe0
+			wide					247
+			tall					18
+			visible					1
+			enabled					1
+			textHidden				0
+			editable				1
+			maxchars				23
+			NumericInputOnly		0
+			textAlignment			"east"
+			font 					HashtagFont
+			keyboardTitle			"#NAME_YOUR_LOADOUT"
+			keyboardDescription		"#CHOOSE_A_NAME"
+			allowRightClickMenu		0
+			allowSpecialCharacters	0
+			unicode					1
+		}
+
+        PilotStyleHeader
+        {
+            ControlName ImagePanel
+            InheritProperties LoadoutsSubheaderBackground
+            xpos 14
+            ypos 336
+        }
+        PilotStyleTitle
+        {
+            ControlName Label
+            InheritProperties SubheaderText
+            pin_to_sibling PilotStyleHeader
+            pin_corner_to_sibling 7
+            pin_to_sibling_corner 7
+            xpos -10
+            labelText "PILOT"
+        }
+        Wardrobe0
+        {
+            ControlName BaseModHybridButton
+            InheritProperties DefaultButton
+            classname PilotStyleClass
+            scriptID 9
+            xpos 30
+            ypos 356
+            navUp RenameEditBox
+            navDown Wardrobe1
+            labelText "CQ - Close Quarters"
+        }
+        Wardrobe1
+        {
+            ControlName BaseModHybridButton
+            InheritProperties DefaultButton
+            classname PilotStyleClass
+            scriptID 10
+            pin_to_sibling Wardrobe0
+            pin_corner_to_sibling 0
+            pin_to_sibling_corner 2
+            navUp Wardrobe0
+            navDown Wardrobe2
+            labelText "BR - Battle Rifle"
+        }
+        Wardrobe2
+        {
+            ControlName BaseModHybridButton
+            InheritProperties DefaultButton
+            classname PilotStyleClass
+            scriptID 11
+            pin_to_sibling Wardrobe1
+            pin_corner_to_sibling 0
+            pin_to_sibling_corner 2
+            navUp Wardrobe1
+            navDown BtnEditPilotPrimary
+            labelText "DM - Designated Marksman"
+        }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	    PilotLoadout
+	    {
+		    ControlName				CNestedPanel
+		    xpos					r440
+		    ypos					0
+		    zpos 					10
+			wide					410
+			tall					480
+		    visible					1
+		    clip					0
+		    controlSettingsFile		"resource/ui/menus/panels/pilotloadout.res"
+	    }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		FooterButtons
+		{
+			ControlName				CNestedPanel
+			xpos					0
+			ypos					r53
+			zpos					20
+			wide					f0
+			tall					16
+			visible					1
+			controlSettingsFile		"resource/ui/menus/panels/footer_buttons.res"
+		}
+	}
+}
