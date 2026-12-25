@@ -7,6 +7,9 @@ function main()
 	
     InitPresetLoadouts()
 
+    if ( !IsLobby() )
+        AddCallback_OnChangeLoadout( PW_SyncActionArms )
+
 	AddClientCommandCallback( "SetPresetPilotLoadout", ClientCommand_SetPresetPilotLoadout ) //
 	AddClientCommandCallback( "SetPresetTitanLoadout", ClientCommand_SetPresetTitanLoadout ) //
 	AddClientCommandCallback( "SetCustomPilotLoadout", ClientCommand_SetCustomPilotLoadout ) //
@@ -370,7 +373,7 @@ function ClientCommand_SetLoadoutProperty( player, ... )
 
 	
     // This branch is only used by the universal client. Never pass a style to the profile schema.
-    if ( vargv[2] == "sspRead" || vargv[2] == "sspStyle" )
+    if ( vargv[2] == "sspRead" || vargv[2] == "sspStyle" || vargv[2] == "sspEquip" )
     {
         if ( vargc != 4 || vargv[0] != "pilot" )
             return false
@@ -378,7 +381,7 @@ function ClientCommand_SetLoadoutProperty( player, ... )
         {
             if ( vargv[2] == "sspRead" )
                 return PW_SendStyles( player, vargv[3].tointeger() )
-            return PW_StoreSelection( player, vargv[1].tointeger(), vargv[3] )
+            return PW_StoreSelection( player, vargv[1].tointeger(), vargv[3], vargv[2] == "sspStyle" )
         }
         catch ( err )
         {
@@ -711,10 +714,12 @@ function SetPilotLoadout( player, isCustom, loadoutIndex )
 
 	local table = player.playerClassData[ "wallrun" ]
 	table.race <- loadout.race
-	table.playerSetFile <- GetSetFileFromPrimaryWeaponAndPersistentData( loadout.primary, loadout.race == RACE_HUMAN_FEMALE )
-	
-    if ( isCustom )
+	// Only presets and bots get their armor from the primary weapon.
+    if ( !isCustom || player.IsBot() )
+        table.playerSetFile <- GetSetFileFromPrimaryWeaponAndPersistentData( loadout.primary, loadout.race == RACE_HUMAN_FEMALE )
+    else
     {
+        table.playerSetFile <- ( loadout.race == RACE_HUMAN_FEMALE ? "pilot_female_br" : "pilot_male_br" )
         try
         {
             PW_ApplySelection( player, loadoutIndex, loadout, table )
@@ -1561,13 +1566,23 @@ function PW_Load( player )
     return styles
 }
 
-function PW_StoreSelection( player, slot, style )
+function PW_StoreSelection( player, slot, style, save = true )
 {
     if ( slot == null || slot < 0 || slot >= 27 || slot >= PersistenceGetArrayCount( "pilotLoadouts" ) )
         return false
     if ( style != "cq" && style != "br" && style != "dm" )
         return false
     local styles = PW_Load( player )
+    // Only an explicit click in the editor writes to disk.
+    if ( !save )
+    {
+        if ( !( "sspMatch" in player.s ) )
+            player.s.sspMatch <- {}
+        player.s.sspMatch[slot] <- style
+        return true
+    }
+    if ( "sspMatch" in player.s && slot in player.s.sspMatch )
+        delete player.s.sspMatch[slot]
     styles[slot] = style
     return PW_Write( player, styles )
 }
@@ -1599,5 +1614,48 @@ function PW_ApplySelection( player, slot, loadout, data )
         return
     local styles = PW_Load( player )
     local prefix = loadout.race == RACE_HUMAN_FEMALE ? "pilot_female_" : "pilot_male_"
-    data.playerSetFile = prefix + styles[slot]
+    local chosen = styles[slot]
+    if ( "sspMatch" in player.s && slot in player.s.sspMatch )
+        chosen = player.s.sspMatch[slot]
+    data.playerSetFile = prefix + chosen
+}
+
+// Rodeo and other scripted sequences animate a separate prop from the weapon arms.
+function PW_SyncActionArms( player, loadoutTable, isTitan )
+{
+    if ( isTitan || !IsValid( player ) || player.IsBot() || player.IsTitan() )
+        return
+    if ( !( "pilotLoadoutCustom" in player.s ) || !player.s.pilotLoadoutCustom || !( "playerSetFile" in loadoutTable ) )
+        return
+
+    try
+    {
+        local settings = loadoutTable.playerSetFile
+        if ( player.GetPlayerPilotSettings() != settings )
+            return
+        local proxy = player.GetFirstPersonProxy()
+        if ( !IsValid( proxy ) )
+            return
+        local team = player.GetTeam()
+        if ( team != TEAM_IMC && team != TEAM_MILITIA )
+            return
+        local field = team == TEAM_IMC ? "armsmodel_imc" : "armsmodel_militia"
+        local model = GetPlayerSettingsFieldForClassName( settings, field )
+        if ( !model || model.find( "models/weapons/arms/" ) != 0 )
+            return
+        local suffix = model.find( ":" )
+        local skin = player.GetSkin()
+        if ( suffix != null )
+        {
+            skin = model.slice( suffix + 1 ).tointeger()
+            model = model.slice( 0, suffix )
+        }
+        if ( proxy.GetModelName() != model )
+            proxy.SetModel( model )
+        proxy.SetSkin( skin )
+    }
+    catch ( err )
+    {
+        printt( "Simple Select Pilot action arms", err )
+    }
 }

@@ -120,28 +120,36 @@ function InitEditPilotLoadoutsMenu( menu )
 	AddMenuElementsByClassname( menu, PILOT_PASSIVE2_DESC )
 }
 
-function UpdatePilotLoadoutElems( menu, loadout, button = null )
+function PW_Portrait( menu, loadout, slot )
 {
-	if ( button )
-	{
-		if ( HandleLockedMenuItem( menu, button ) )
-			return
-	}
-
-	local isFemale = loadout.race == RACE_HUMAN_FEMALE
-
-	local setFile = GetSetFileFromPrimaryWeaponAndPersistentData( loadout.primary, isFemale )
-	local pwStyle = null
+    local female = loadout.race == RACE_HUMAN_FEMALE
+    local style = null
     if ( "pwStyle" in loadout )
-        pwStyle = loadout.pwStyle
-    else if ( "ref" in loadout && loadout.ref != null && loadout.ref.find( "pilot_custom_loadout_" ) == 0 )
+        style = loadout.pwStyle
+    else
     {
-        local pwPrefix = "pilot_custom_loadout_"
-        local pwSlot = loadout.ref.slice( pwPrefix.len() ).tointeger() - 1
-        pwStyle = PW_StyleForSlot( pwSlot, loadout )
+        if ( slot == null && menu == GetMenu( "EditPilotLoadoutMenu" ) )
+            slot = menu.loadoutIDBeingEdited
+        if ( slot == null && "ref" in loadout && loadout.ref != null )
+        {
+            local prefix = "pilot_custom_loadout_"
+            if ( loadout.ref.find( prefix ) == 0 )
+                slot = loadout.ref.slice( prefix.len() ).tointeger() - 1
+        }
+        if ( slot != null && slot >= 0 && slot < 27 )
+            style = PW_StyleForSlot( slot, loadout )
     }
-    if ( pwStyle == "cq" || pwStyle == "br" || pwStyle == "dm" )
-        setFile = ( isFemale ? "pilot_female_" : "pilot_male_" ) + pwStyle
+    if ( style == "cq" || style == "br" || style == "dm" )
+        return ( female ? "pilot_female_" : "pilot_male_" ) + style
+    return GetSetFileFromPrimaryWeaponAndPersistentData( loadout.primary, female )
+}
+
+function UpdatePilotLoadoutElems( menu, loadout, button = null, slot = null )
+{
+    if ( button && HandleLockedMenuItem( menu, button ) )
+        return
+
+    local setFile = PW_Portrait( menu, loadout, slot )
     foreach ( element in menu.classElements[PILOT_BODY_IMAGE] )
 		SetImageFromItemTeamImages( element, setFile, GetTeam() )
 
@@ -244,7 +252,7 @@ function OnPilotLoadoutButton_Focused( button )
 	local menu = button.GetParentMenu()
     uiGlobal.sspFocus = button
 
-	UpdatePilotLoadoutElems( menu, loadout, button )
+	UpdatePilotLoadoutElems( menu, loadout, button, buttonID >= presetPilotLoadouts.len() ? button.loadoutID : null )
 }
 
 function OnEditPilotLoadoutButton_LostFocus( button )
@@ -281,7 +289,10 @@ function OnPilotLoadoutButton_Activate( button )
 	{
 		local loadoutID = button.loadoutID
 		Assert( loadoutID != null  && loadoutID < customPilotLoadouts.len() )
-		ClientCommand( "SetCustomPilotLoadout " + loadoutID )
+		// Reconcile a local choice before the normal loadout command, without renaming or resaving.
+        if ( loadoutID in uiGlobal.sspChosen )
+            ClientCommand( "SetLoadoutProperty pilot " + loadoutID + " sspEquip " + uiGlobal.sspChosen[loadoutID] )
+        ClientCommand( "SetCustomPilotLoadout " + loadoutID )
 	}
 
 	if ( GetConVarString( "mp_gamemode" ) == "ps" ) //JFS. For R2 maybe try checking against Riff settings to see if Titans are disabled or not.
@@ -313,7 +324,7 @@ function OnEditPilotLoadoutButton_Focused( button )
 	local menu = button.GetParentMenu()
     uiGlobal.sspFocus = button
 
-	UpdatePilotLoadoutElems( menu, loadout, button )
+	UpdatePilotLoadoutElems( menu, loadout, button, isCustom ? button.loadoutID : null )
 }
 
 function OnEditPilotLoadoutButton_Activate( button )

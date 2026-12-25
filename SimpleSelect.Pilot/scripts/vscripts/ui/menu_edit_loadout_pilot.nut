@@ -37,6 +37,7 @@ function InitEditPilotLoadoutMenu()
 	}
 
 	uiGlobal.sspSerial <- 0
+    uiGlobal.sspChosen <- {}
     uiGlobal.sspFocus <- null
     uiGlobal.sspPreview <- false
     if ( !( "pwStyles" in uiGlobal ) )
@@ -321,6 +322,7 @@ function PW_Choose( button )
             return
         uiGlobal.sspSerial = (uiGlobal.sspSerial % 30000) + 1
         uiGlobal.pwStyles[slot] <- style
+        uiGlobal.sspChosen[slot] <- style
         ClientCommand( "SetLoadoutProperty pilot " + slot + " sspStyle " + style )
         UpdatePilotLoadoutElems( menu, loadout )
     }
@@ -398,6 +400,11 @@ function PW_ReceiveStyles( serial, first, second, third )
             n = (n / 3).tointeger()
         }
     }
+    // A match can report a different saved profile than the lobby.
+    foreach ( index, chosen in uiGlobal.sspChosen )
+        decoded[index] <- chosen
+    if ( GetActiveLevel() == "mp_lobby" )
+        uiGlobal.sspChosen = clone decoded
     uiGlobal.pwStyles = decoded
     local menu = uiGlobal.activeMenu
     if ( menu == null )
