@@ -1498,6 +1498,14 @@ function ClientCommand_CompleteChallenge( player, ... )
 // Universal storage. One file per host and player UID. One letter per custom slot.
 function PW_File( player )
 {
+    // Local lobby IDs can change on every launch. Script data is already per OS user.
+    if ( IsLobby() && player.GetEntIndex() == 1 )
+        return "SimpleSelectPilot_local"
+    return PW_UIDFile( player )
+}
+
+function PW_UIDFile( player )
+{
     local uid = player.GetUID() + ""
     if ( uid == "" || uid == "0" || uid == "-1" || uid == "null" )
         return null
@@ -1544,9 +1552,13 @@ function PW_Load( player )
             local saved = ScriptDataRead( key )
             styles = PW_Decode( saved )
             // Optional one-time import for the local lobby owner. Never send another player's profile.
-            if ( saved == null && IsLobby() && player.GetEntIndex() == 1 )
+            if ( saved == null && key == "SimpleSelectPilot_local" )
             {
-                styles = PW_Decode( ScriptDataRead( "SimpleSelectPilot_import" ) )
+                local oldKey = PW_UIDFile( player )
+                if ( oldKey != null )
+                    styles = PW_Decode( ScriptDataRead( oldKey ) )
+                if ( styles == null )
+                    styles = PW_Decode( ScriptDataRead( "SimpleSelectPilot_import" ) )
                 if ( styles != null )
                     PW_Write( player, styles )
             }
